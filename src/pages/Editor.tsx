@@ -49,6 +49,7 @@ export default function Editor({ ctl, id }: { ctl: AppCtl; id: string }) {
   const [future, setFuture] = useState<Project[]>([])
   const [livePct, setLivePct] = useState(0)
   const [liveLabel, setLiveLabel] = useState('')
+  const [saveStatus, setSaveStatus] = useState<'saving' | 'saved'>('saved')
 
   const liveIdRef = useRef<string | null>(null)
   try { liveIdRef.current = localStorage.getItem('gamclone.livegen') } catch { /* ignore */ }
@@ -101,6 +102,29 @@ export default function Editor({ ctl, id }: { ctl: AppCtl; id: string }) {
     ctl.updateProject(nxt)
     chatPush('tool', 'أعدتُ التعديل الذي تراجعتُ عنه.')
   }
+
+  useEffect(() => {
+    if (!project) return
+    setSaveStatus('saving')
+    const timer = window.setTimeout(() => setSaveStatus('saved'), 320)
+    return () => window.clearTimeout(timer)
+  }, [project?.updatedAt])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+        event.preventDefault()
+        if (event.shiftKey) redo()
+        else undo()
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault()
+        setSaveStatus('saved')
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   const stopLive = () => {
     timers.current.forEach(clearTimeout); timers.current = []
@@ -363,6 +387,9 @@ export default function Editor({ ctl, id }: { ctl: AppCtl; id: string }) {
         <button className="btn small" onClick={() => go('#/app')}><ArrowRight size={15} /> المستندات</button>
         <input className="editor-title" value={project.title} aria-label="عنوان المستند"
           onChange={e => patch(project.cards, { title: e.target.value })} />
+        <span className={`save-status ${saveStatus}`} role="status">
+          {saveStatus === 'saving' ? 'جارٍ الحفظ…' : 'حُفظ محليًا'}
+        </span>
         <button className="mini-btn" title="تراجع" disabled={!past.length} onClick={undo}><Undo2 size={16} /></button>
         <button className="mini-btn" title="إعادة" disabled={!future.length} onClick={redo}><Redo2 size={16} /></button>
         <span className="spacer" />
@@ -448,6 +475,9 @@ export default function Editor({ ctl, id }: { ctl: AppCtl; id: string }) {
                     </div>
                     <div className="field"><label>العنوان الفرعي</label>
                       <input className="input" value={c.subtitle ?? ''} onChange={e => patchCard(i, { ...c, subtitle: e.target.value })} />
+                    </div>
+                    <div className="field"><label>ملاحظات المتحدث</label>
+                      <textarea className="textarea" value={c.notes ?? ''} onChange={e => patchCard(i, { ...c, notes: e.target.value })} />
                     </div>
                     <div className="field"><label>النقاط / النص (كل سطر عنصر)</label>
                       <textarea className="textarea" value={c.body.join('\n')} onChange={e => patchCard(i, { ...c, body: e.target.value.split('\n') })} />
@@ -550,6 +580,9 @@ export default function Editor({ ctl, id }: { ctl: AppCtl; id: string }) {
               </div>
               <div className="field"><label>العنوان</label><input className="input" value={selCard.title} onChange={e => patchCard(safeSel, { ...selCard, title: e.target.value })} /></div>
               <div className="field"><label>العنوان الفرعي</label><input className="input" value={selCard.subtitle ?? ''} onChange={e => patchCard(safeSel, { ...selCard, subtitle: e.target.value })} /></div>
+              <div className="field"><label>ملاحظات المتحدث</label>
+                <textarea className="textarea" value={selCard.notes ?? ''} onChange={e => patchCard(safeSel, { ...selCard, notes: e.target.value })} />
+              </div>
               {selCard.type === 'quote' && (
                 <>
                   <div className="field"><label>نص الاقتباس</label><textarea className="textarea" value={selCard.quote ?? ''} onChange={e => patchCard(safeSel, { ...selCard, quote: e.target.value })} /></div>

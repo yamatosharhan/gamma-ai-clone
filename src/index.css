@@ -222,6 +222,12 @@ code, pre { font-family: "JetBrains Mono", Consolas, monospace; }
   font-weight: 800; padding: .35rem .6rem; border-radius: 10px; min-width: 180px; flex: 1; max-width: 420px;
 }
 .editor-title:hover, .editor-title:focus { border-color: var(--line); outline: none }
+.save-status {
+  border-radius: 999px; padding: .28rem .62rem; font-size: .75rem; border: 1px solid var(--line);
+  color: var(--muted); white-space: nowrap;
+}
+.save-status.saved { color: #8fe3bb; border-color: #1f5c40 }
+.save-status.saving { color: #ffd9a0; border-color: #5c421c }
 .editor-grid { display: grid; grid-template-columns: 1fr 340px; gap: 1.4rem; max-width: 1280px; margin: 0 auto; padding: 1.4rem 1.2rem 4rem }
 @media (max-width: 900px) { .editor-grid { grid-template-columns: 1fr } }
 .card-tools {
@@ -249,6 +255,15 @@ code, pre { font-family: "JetBrains Mono", Consolas, monospace; }
 .present-dots { display: flex; gap: .4rem }
 .present-dots button { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--muted); background: transparent; padding: 0 }
 .present-dots button.on { background: var(--accent); border-color: var(--accent) }
+.presenter-notes {
+  width: min(1100px, 100%);
+  background: rgba(21, 24, 38, .96);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: .7rem 1rem;
+  color: var(--text);
+}
+.presenter-notes p { margin: .35rem 0 0; color: var(--muted); line-height: 1.7 }
 
 /* ── Misc pages ── */
 

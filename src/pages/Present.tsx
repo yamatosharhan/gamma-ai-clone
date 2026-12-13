@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { X, ChevronRight, ChevronLeft, Maximize } from 'lucide-react'
+import { X, ChevronRight, ChevronLeft, Maximize, StickyNote } from 'lucide-react'
 import type { AppCtl } from '../App'
 import { go } from '../lib/router'
 import { themeById } from '../lib/model'
@@ -8,6 +8,7 @@ import CardView from '../components/CardView'
 export default function Present({ ctl, id }: { ctl: AppCtl; id: string }) {
   const project = ctl.projects.find(p => p.id === id)
   const [i, setI] = useState(0)
+  const [showNotes, setShowNotes] = useState(false)
 
   const next = useCallback(() => setI(v => Math.min(v + 1, (project?.cards.length ?? 1) - 1)), [project?.cards.length])
   const prev = useCallback(() => setI(v => Math.max(v - 1, 0)), [])
@@ -18,6 +19,7 @@ export default function Present({ ctl, id }: { ctl: AppCtl; id: string }) {
       if (e.key === 'ArrowRight' || e.key === 'PageUp') { e.preventDefault(); prev() }
       if (e.key === 'Home') setI(0)
       if (e.key === 'End') setI((project?.cards.length ?? 1) - 1)
+      if (e.key.toLowerCase() === 'n') setShowNotes(v => !v)
       if (e.key === 'Escape') go(`#/editor/${id}`)
     }
     window.addEventListener('keydown', onKey)
@@ -57,9 +59,16 @@ export default function Present({ ctl, id }: { ctl: AppCtl; id: string }) {
             ))}
           </div>
           <button className="btn small" onClick={goFs}><Maximize size={14} /> ملء الشاشة</button>
+          <button className={`btn small ${showNotes ? 'primary' : ''}`} onClick={() => setShowNotes(v => !v)}><StickyNote size={14} /> ملاحظات</button>
           <button className="btn small" onClick={() => go(`#/editor/${id}`)}><X size={14} /> إنهاء التقديم</button>
         </div>
-        <p className="muted no-print" style={{ fontSize: '.82rem' }}>التنقل: الأسهم ←/→ أو المسافة · Home/End للبداية والنهاية · Esc للعودة للمحرّر</p>
+        {showNotes && card.notes && (
+          <aside className="presenter-notes no-print" role="note">
+            <b>ملاحظات المتحدث — بطاقة {i + 1}</b>
+            <p>{card.notes}</p>
+          </aside>
+        )}
+        <p className="muted no-print" style={{ fontSize: '.82rem' }}>التنقل: الأسهم ←/→ أو المسافة · N للملاحظات · Home/End للبداية والنهاية · Esc للعودة للمحرّر</p>
       </div>
     </main>
   )

@@ -63,6 +63,7 @@ export function projectToMarkdown(p: Project): string {
   p.cards.forEach((c, i) => {
     lines.push(`## ${i + 1}. ${c.title}`)
     if (c.subtitle) lines.push(`_${c.subtitle}_`, '')
+    if (c.notes) lines.push('', '### ملاحظات المتحدث', c.notes, '')
     if (c.quote) lines.push(`> ${c.quote} — ${c.quoteAuthor ?? ''}`, '')
     c.body.forEach(b => lines.push(`- ${b}`))
     if (c.stats) c.stats.forEach(s => lines.push(`- **${s.value}** ${s.label}`))

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Search, Plus, Trash2, Copy, Presentation, FolderOpen, FileText,
   Globe, Plug, Clock3, Layers, Sparkles, Settings as SettingsIcon,
@@ -21,10 +21,27 @@ const EXAMPLES = [
 
 export default function Dashboard({ ctl }: { ctl: AppCtl }) {
   const [q, setQ] = useState('')
+  const [formatFilter, setFormatFilter] = useState<'all' | ProjectFormat>('all')
+  const searchRef = useRef<HTMLInputElement>(null)
   const projects = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    return ctl.projects.filter(p => !needle || p.title.toLowerCase().includes(needle) || p.prompt.toLowerCase().includes(needle))
-  }, [ctl.projects, q])
+    return ctl.projects
+      .filter(p => formatFilter === 'all' || p.format === formatFilter)
+      .filter(p => !needle || p.title.toLowerCase().includes(needle) || p.prompt.toLowerCase().includes(needle))
+      .slice()
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+  }, [ctl.projects, q, formatFilter])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        searchRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   const totalCards = ctl.projects.reduce((n, p) => n + p.cards.length, 0)
   const today = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -56,8 +73,14 @@ export default function Dashboard({ ctl }: { ctl: AppCtl }) {
       <div className="row">
         <div className="search-box">
           <Search size={16} className="muted" />
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="ابحث في مستنداتك… (Ctrl+K في الأصل)" />
+          <input ref={searchRef} value={q} onChange={e => setQ(e.target.value)} placeholder="ابحث في مستنداتك… (Ctrl+K)" />
         </div>
+        <select className="select" style={{ width: 180 }} value={formatFilter} onChange={e => setFormatFilter(e.target.value as 'all' | ProjectFormat)} aria-label="تصفية حسب الصيغة">
+          <option value="all">كل الصيغ</option>
+          {(Object.keys(FORMAT_LABEL) as ProjectFormat[]).map(format => (
+            <option key={format} value={format}>{FORMAT_LABEL[format]}</option>
+          ))}
+        </select>
         <button className="btn small" onClick={() => go('#/settings')}><SettingsIcon size={14} /> الإعدادات</button>
         <button className="btn small" onClick={() => go('#/api-docs')}><Plug size={14} /> API Generated</button>
       </div>

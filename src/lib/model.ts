@@ -26,6 +26,7 @@ export interface Card {
   type: CardType
   title: string
   subtitle?: string
+  notes?: string
   body: string[]        // paragraphs or bullet lines
   stats?: StatItem[]
   chart?: ChartItem[]
